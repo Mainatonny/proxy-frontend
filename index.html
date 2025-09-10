@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProxyPay - Online Recharge System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/html5-qrcode/minified/html5-qrcode.min.js"></script>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>ProxyPay</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" id="home-link"><i class="fas fa-home"></i> Home</a></li>
+                        <li><a href="#" id="logout-button" class="hidden"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        <li><a href="#" id="login-link"><i class="fas fa-user"></i> Login</a></li>
+                        <li><a href="#"><i class="fas fa-question-circle"></i> Help</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container" id="role-selector-container">
+        <div class="role-selector">
+            <div class="role-option active" data-role="user">
+                <i class="fas fa-user"></i> User Portal
+            </div>
+            <div class="role-option" data-role="admin">
+                <i class="fas fa-cogs"></i> Admin Portal
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="login-container">
+        <div class="login-container">
+            <h2 class="login-title"><i class="fas fa-sign-in-alt"></i> Login</h2>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter your username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password">
+            </div>
+            <button id="login-button" class="login-button">
+                <i class="fas fa-lock"></i> Login
+            </button>
+            <div id="login-message" style="margin-top: 1rem; text-align: center; display: none;"></div>
+        </div>
+    </div>
+
+    <div class="container hidden" id="user-container">
+        <div class="main-content">
+            <!-- User Section -->
+            <div class="user-section">
+                <h2 class="section-title">
+                    <i class="fas fa-mobile-alt"></i> Account Recharge
+                </h2>
+                
+                <div class="form-group">
+                    <label for="amount">Recharge Amount (¥)</label>
+                    <input type="number" id="amount" placeholder="Enter amount">
+                </div>
+                
+                <div class="form-group">
+                    <label>Select Payment Method</label>
+                    <div class="payment-options" id="payment-methods-container">
+                        <!-- Payment methods will be loaded dynamically -->
+                    </div>
+                </div>
+                
+                <button id="pay-button" style="width: 100%;">
+                    <i class="fas fa-lock"></i> Confirm Payment
+                </button>
+                
+                <div id="payment-status" style="margin-top: 1.5rem; display: none;">
+                    <h3><i class="fas fa-spinner fa-spin"></i> Processing your payment...</h3>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 0%;"></div>
+                    </div>
+                    <p class="status-text">Connecting to payment gateway...</p>
+                </div>
+                
+                <div style="margin-top: 2rem; padding: 1rem; background: var(--light); border-radius: 5px;">
+                    <h3><i class="fas fa-info-circle"></i> How it works</h3>
+                    <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li>Enter the amount you wish to recharge</li>
+                        <li>Select payment method and confirm payment</li>
+                        <li>You'll be redirected to the payment checkout</li>
+                        <li>After successful payment, your account will be recharged</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <!-- QR Scanner Section -->
+            <div class="user-section">
+                <h2 class="section-title">
+                    <i class="fas fa-qrcode"></i> QR Code Payment
+                </h2>
+                
+                <div class="qr-scanner-container">
+                    <div id="qr-reader"></div>
+                    <div id="qr-result" style="display: none;">
+                        <h3>Scanned QR Code Data:</h3>
+                        <p id="scanned-data"></p>
+                        <button id="process-qr-payment" style="width: 100%; margin-top: 1rem;">
+                            <i class="fas fa-check-circle"></i> Process Payment
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container hidden" id="admin-container">
+        <div class="main-content">
+            <!-- Admin Section -->
+            <div class="admin-section">
+                <h2 class="section-title">
+                    <i class="fas fa-cogs"></i> Management System
+                </h2>
+                
+                <div class="admin-tabs">
+                    <div class="admin-tab active" data-tab="dashboard">Dashboard</div>
+                    <div class="admin-tab" data-tab="accounts">Accounts</div>
+                    <div class="admin-tab" data-tab="orders">Orders</div>
+                    <div class="admin-tab" data-tab="routing">Routing</div>
+                </div>
+                
+                <!-- Dashboard Tab -->
+                <div class="tab-content active" id="dashboard-tab">
+                    <div class="stats-grid" id="dashboard-stats">
+                        <!-- Stats will be loaded dynamically -->
+                    </div>
+                    
+                    <h3><i class="fas fa-chart-line"></i> Recent Statistics</h3>
+                    <p style="margin: 1rem 0;">Last updated: <span id="last-updated">-</span></p>
+                    
+                    <div style="background: var(--light); padding: 1rem; border-radius: 5px;">
+                        <h4>Account Performance</h4>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Account</th>
+                                    <th>Success Rate</th>
+                                    <th>Total Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="account-performance">
+                                <!-- Account performance data will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Accounts Tab -->
+                <div class="tab-content" id="accounts-tab">
+                    <h3><i class="fas fa-user-circle"></i> Account Management</h3>
+                    
+                    <div id="proxy-accounts-list">
+                        <!-- Proxy accounts will be loaded dynamically -->
+                    </div>
+                    
+                    <button id="add-account-button" style="margin-top: 1rem;">
+                        <i class="fas fa-plus"></i> Add New Account
+                    </button>
+                </div>
+                
+                <!-- Orders Tab -->
+                <div class="tab-content" id="orders-tab">
+                    <h3><i class="fas fa-list-alt"></i> Order Management</h3>
+                    
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                        <div class="form-group" style="flex: 1;">
+                            <input type="text" id="order-search" placeholder="Search orders...">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <select id="status-filter">
+                                <option value="">All Statuses</option>
+                                <option value="success">Success</option>
+                                <option value="pending">Pending</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                        </div>
+                        <button id="filter-orders">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Amount</th>
+                                <th>Account</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table">
+                            <!-- Orders will be loaded dynamically -->
+                        </tbody>
+                    </table>
+                    
+                    <div style="display: flex; justify-content: space-between; margin-top: 1rem;">
+                        <button id="prev-page" disabled>Previous</button>
+                        <span id="page-info">Page 1 of 1</span>
+                        <button id="next-page" disabled>Next</button>
+                    </div>
+                </div>
+                
+                <!-- Routing Tab -->
+                <div class="tab-content" id="routing-tab">
+                    <h3><i class="fas fa-route"></i> Routing Strategy</h3>
+                    
+                    <div class="form-group">
+                        <label>Default Routing Strategy</label>
+                        <select id="routing-strategy">
+                            <option value="load-balancing">Load Balancing</option>
+                            <option value="priority">Priority Based</option>
+                            <option value="threshold">Amount Threshold</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Amount Threshold (per account)</label>
+                        <input type="number" id="amount-threshold" value="10000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Failover Strategy</label>
+                        <select id="failover-strategy">
+                            <option value="auto-switch">Automatic switch to next available account</option>
+                            <option value="notify">Notify administrator only</option>
+                            <option value="pause">Pause system</option>
+                        </select>
+                    </div>
+                    
+                    <button id="save-config">
+                        <i class="fas fa-save"></i> Save Configuration
+                    </button>
+                    
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: var(--light); border-radius: 5px;">
+                        <h4><i class="fas fa-info-circle"></i> Current Routing Table</h4>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Priority</th>
+                                    <th>Account</th>
+                                    <th>Current Balance</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="routing-table">
+                                <!-- Routing table will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkout-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Checkout Counter</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="checkout-counter">
+                <div class="checkout-header">
+                    <i class="fab fa-alipay checkout-icon" id="checkout-icon"></i>
+                    <div>
+                        <h2 id="checkout-title">Payment Checkout</h2>
+                        <p>Secure payment processing</p>
+                    </div>
+                </div>
+                
+                <div class="checkout-amount" id="checkout-amount">¥0.00</div>
+                
+                <div class="checkout-details">
+                    <p>
+                        <span class="label">Payment Method:</span>
+                        <span class="value" id="checkout-method">-</span>
+                    </p>
+                    <p>
+                        <span class="label">Transaction ID:</span>
+                        <span class="value" id="checkout-transaction-id">#TX-000000</span>
+                    </p>
+                    <p>
+                        <span class="label">Platform:</span>
+                        <span class="value" id="checkout-platform">-</span>
+                    </p>
+                    <p>
+                        <span class="label">Account:</span>
+                        <span class="value" id="checkout-account">-</span>
+                    </p>
+                    <p>
+                        <span class="label">Status:</span>
+                        <span class="value"><span class="status-badge status-pending" id="checkout-status">Processing</span></span>
+                    </p>
+                </div>
+
+                <div id="checkout-qr" style="text-align:center; margin: 1rem 0;"></div>
+                
+                <div id="checkout-process">
+                    <h3><i class="fas fa-cog fa-spin"></i> Processing Payment</h3>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 0%;"></div>
+                    </div>
+                    <p class="status-text" id="checkout-status-text">Initializing payment...</p>
+                </div>
+                
+                <button id="complete-payment" style="width: 100%; margin-top: 1.5rem; display: none;">
+                    <i class="fas fa-check-circle"></i> Complete Payment
+                </button>
+
+                <div id="third-party-redirect" style="margin-top: 1.5rem; display: none;">
+                    <p>Redirecting to third-party payment gateway...</p>
+                    <button id="simulate-payment" style="width: 100%; margin-top: 1rem;">
+                        <i class="fas fa-external-link-alt"></i> Simulate Third-Party Payment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>ProxyPay &copy; 2023 - Online Recharge System with Proxy Payment Mechanism</p>
+            <p id="footer-platform-info">Please login to see platform details</p>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/payment.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/qr-scanner.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
